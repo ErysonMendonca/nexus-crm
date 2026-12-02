@@ -3,7 +3,12 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/auth-context';
 import { LoginPage } from '@/features/auth/login-page';
+import { OnboardingProvider } from '@/features/onboarding/onboarding-context';
 import { AppShellLayout } from '@/layouts/app-shell-layout';
+
+const OnboardingTour = lazy(() =>
+  import('@/features/onboarding/onboarding-tour').then((m) => ({ default: m.OnboardingTour })),
+);
 
 const DashboardPage = lazy(() =>
   import('@/features/dashboard/dashboard-page').then((m) => ({ default: m.DashboardPage })),
@@ -70,11 +75,16 @@ function ProtectedRoute() {
   }
 
   return (
-    <AppShellLayout>
-      <Suspense fallback={<RouteLoadingFallback />}>
-        <Outlet />
+    <OnboardingProvider>
+      <AppShellLayout>
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <Outlet />
+        </Suspense>
+      </AppShellLayout>
+      <Suspense fallback={null}>
+        <OnboardingTour />
       </Suspense>
-    </AppShellLayout>
+    </OnboardingProvider>
   );
 }
 

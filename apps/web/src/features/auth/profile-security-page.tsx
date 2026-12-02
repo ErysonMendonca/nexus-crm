@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyRound, Moon, Sun, User } from 'lucide-react';
+import { GraduationCap, KeyRound, Moon, RotateCcw, Sun, User } from 'lucide-react';
 import {
   changePasswordSchema,
   updatePreferencesSchema,
@@ -17,10 +17,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/toast';
 import { apiRequest, ApiClientError } from '@/lib/api-client';
+import { useOnboarding } from '@/features/onboarding/onboarding-context';
 import { useAuth } from './auth-context';
 
 export function ProfileSecurityPage() {
   const { session, updatePreferences } = useAuth();
+  const {
+    status: onboardingStatus,
+    steps: onboardingSteps,
+    completedStepIds,
+    openTour,
+    resetTour,
+  } = useOnboarding();
   const { pushToast } = useToast();
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
@@ -224,6 +232,52 @@ export function ProfileSecurityPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Tutorial de Primeiros Passos */}
+      <Card>
+        <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/15 text-brand">
+              <GraduationCap className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-semibold text-ink">Tutorial de Primeiros Passos</h3>
+                <Badge
+                  variant={
+                    onboardingStatus === 'completed'
+                      ? 'success'
+                      : onboardingStatus === 'dismissed'
+                        ? 'warning'
+                        : 'primary'
+                  }
+                >
+                  {onboardingStatus === 'completed'
+                    ? 'Concluido'
+                    : onboardingStatus === 'dismissed'
+                      ? 'Em andamento'
+                      : 'Pendente'}
+                </Badge>
+              </div>
+              <p className="mt-1 text-sm text-muted">
+                Tour guiado passo a passo adaptado ao seu perfil ({USER_ROLE_LABELS[session.user.role]}
+                ) — {completedStepIds.length} de {onboardingSteps.length} etapa(s) visitada(s).
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" onClick={resetTour}>
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              Reiniciar do zero
+            </Button>
+            <Button size="sm" onClick={() => openTour()}>
+              <GraduationCap className="h-4 w-4" aria-hidden="true" />
+              {onboardingStatus === 'completed' ? 'Rever tutorial' : 'Abrir tutorial'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

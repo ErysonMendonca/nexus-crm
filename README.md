@@ -29,6 +29,7 @@ O **Nexus CRM** centraliza o ciclo comercial completo em uma aplicação web res
 | **RF-10** | **Relatórios e CSV** | Relatório comercial conciliado com o Dashboard (mesma fonte única de cálculo), desempenho por consultor e exportação CSV autenticada com BOM UTF-8 e sanitização anti-CSV Injection. |
 | **RF-11** | **Configurações** | Perfil e troca de senha, alternância persistida entre temas escuro e claro, dados da organização e gestão completa de etapas do funil (criar, editar, reordenar e excluir com transferência obrigatória de negócios). |
 | **RF-12** | **Auditoria** | Log append-only de eventos críticos (autenticação, cadastros, movimentações, transferências, alterações administrativas e exportações) filtrado por escopo e sanitizado contra vazamento de segredos. |
+| **Onboarding** | **Tutorial Interativo** | Tour guiado passo a passo ativado automaticamente no primeiro acesso de cada novo usuário, adaptado por perfil (Administrador, Gerente e Consultor), com navegação real entre telas, barra de progresso e reabertura a qualquer momento pelo topo ou Configurações. |
 
 ---
 
@@ -54,6 +55,11 @@ Todas as imagens abaixo foram capturadas diretamente da aplicação em execuçã
 | Relatórios Comerciais e Exportação CSV | Tela de Login |
 | :---: | :---: |
 | ![Relatórios](./docs/assets/reports-dark.png) | ![Login](./docs/assets/login-dark.png) |
+
+### Tutorial Interativo Passo a Passo (Novos Usuários)
+| Boas-vindas no Primeiro Acesso | Tour Flutuante Navegando pelo Kanban |
+| :---: | :---: |
+| ![Boas-vindas Tutorial](./docs/assets/onboarding-welcome-dark.png) | ![Tour Guiado no Kanban](./docs/assets/onboarding-tour-dark.png) |
 
 ### Experiência Mobile (`375×812`)
 | Dashboard Mobile | CRM / Kanban Mobile |
@@ -172,7 +178,7 @@ Execute os comandos abaixo a partir da raiz do monorepo:
 ```bash
 npm run lint          # ESLint 9 em todo o monorepo
 npm run typecheck     # Verificação TypeScript estrita (shared, api e web)
-npm test              # Suíte completa: 51 testes em 17 arquivos (unitários, integração e segurança)
+npm test              # Suíte completa: 53 testes em 18 arquivos (unitários, integração e segurança)
 npm run build         # Build de produção completo (shared, api e web)
 ```
 

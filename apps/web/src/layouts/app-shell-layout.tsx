@@ -5,6 +5,7 @@ import {
   CalendarClock,
   Columns3,
   FileBarChart2,
+  GraduationCap,
   History,
   LayoutDashboard,
   LogOut,
@@ -24,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { useTheme } from '@/hooks/use-theme';
 import { cn } from '@/lib/cn';
 import { useAuth } from '@/features/auth/auth-context';
+import { useOnboarding } from '@/features/onboarding/onboarding-context';
 
 interface NavItem {
   to: string;
@@ -46,6 +48,7 @@ const ACTIVE_NAV_ITEMS: NavItem[] = [
 
 export function AppShellLayout({ children }: { children: ReactNode }) {
   const { session, logout, updatePreferences } = useAuth();
+  const { openTour, status: onboardingStatus } = useOnboarding();
   const { resolvedTheme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -178,7 +181,18 @@ export function AppShellLayout({ children }: { children: ReactNode }) {
             <div className="flex-1 overflow-y-auto p-4">
               {renderNavLinks(() => setMobileOpen(false))}
             </div>
-            <div className="border-t border-border-subtle p-4">
+            <div className="space-y-2 border-t border-border-subtle p-4">
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openTour();
+                }}
+              >
+                <GraduationCap className="h-4 w-4 text-brand" aria-hidden="true" />
+                Tutorial passo a passo
+              </Button>
               <Button
                 variant="outline"
                 className="w-full"
@@ -213,6 +227,23 @@ export function AppShellLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="relative h-9 px-2.5 sm:px-3"
+              onClick={() => openTour()}
+              aria-label="Abrir tutorial passo a passo"
+              title="Tutorial passo a passo do Nexus CRM"
+            >
+              <GraduationCap className="h-4 w-4 text-brand" aria-hidden="true" />
+              <span className="hidden sm:inline">Tutorial</span>
+              {onboardingStatus !== 'completed' ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-brand"
+                />
+              ) : null}
+            </Button>
             <Button
               variant="outline"
               size="icon"
