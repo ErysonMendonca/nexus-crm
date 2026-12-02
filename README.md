@@ -33,6 +33,7 @@ O **Nexus CRM** centraliza o ciclo comercial completo em uma aplicação web res
 | **RF-11** | **Configurações** | Perfil e troca de senha, alternância persistida entre temas escuro e claro, dados da organização e gestão completa de etapas do funil (criar, editar, reordenar e excluir com transferência obrigatória de negócios). |
 | **RF-12** | **Auditoria** | Log append-only de eventos críticos (autenticação, cadastros, movimentações, transferências, alterações administrativas e exportações) filtrado por escopo e sanitizado contra vazamento de segredos. |
 | **Onboarding** | **Tutorial Interativo** | Tour guiado passo a passo ativado automaticamente no primeiro acesso de cada novo usuário, adaptado por perfil (Administrador, Gerente e Consultor), com navegação real entre telas, barra de progresso e reabertura a qualquer momento pelo topo ou Configurações. |
+| **Apresentação** | **Welcome, Planos e Marca** | Página pública de recepção (`/welcome` e `/` para visitantes) com logo SVG autoral animada, benefícios do produto, planos do CRM (Essencial, Profissional e Enterprise com alternância Mensal/Anual `-20%`) e acesso rápido por perfil na tela de Login. |
 
 ---
 
@@ -55,9 +56,12 @@ Todas as imagens abaixo foram capturadas diretamente da aplicação em execuçã
 | :---: | :---: |
 | ![Metas](./docs/assets/goals-dark.png) | ![Agenda](./docs/assets/agenda-dark.png) |
 
-| Relatórios Comerciais e Exportação CSV | Tela de Login |
+| Relatórios Comerciais e Exportação CSV | Tela de Login com Logo Animada |
 | :---: | :---: |
 | ![Relatórios](./docs/assets/reports-dark.png) | ![Login](./docs/assets/login-dark.png) |
+
+### Página Welcome (Recepção, Benefícios e Planos)
+![Página Welcome do Nexus CRM](./docs/assets/welcome-hero-dark.png)
 
 ### Tutorial Interativo Passo a Passo (Novos Usuários)
 | Boas-vindas no Primeiro Acesso | Tour Flutuante Navegando pelo Kanban |
@@ -181,7 +185,7 @@ Execute os comandos abaixo a partir da raiz do monorepo:
 ```bash
 npm run lint          # ESLint 9 em todo o monorepo
 npm run typecheck     # Verificação TypeScript estrita (shared, api e web)
-npm test              # Suíte completa: 53 testes em 18 arquivos (unitários, integração e segurança)
+npm test              # Suíte completa: 54 testes em 19 arquivos (unitários, integração e segurança)
 npm run build         # Build de produção completo (shared, api e web)
 ```
 
