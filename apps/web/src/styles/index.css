@@ -64,3 +64,124 @@ html.dark {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* ============================================================================
+   Nexus CRM — Animacoes da Marca (Logo no Login e Welcome)
+   ============================================================================ */
+@keyframes nexus-draw-path {
+  0% {
+    stroke-dashoffset: 130;
+    opacity: 0.25;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes nexus-beam-travel {
+  0% {
+    stroke-dashoffset: 140;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: -140;
+    opacity: 0;
+  }
+}
+
+@keyframes nexus-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nexus-aura-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes nexus-float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes nexus-node-glow {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.nexus-logo-float {
+  animation: nexus-float-gentle 5.5s ease-in-out infinite;
+}
+
+.nexus-logo-aura {
+  animation: nexus-aura-breathe 4.2s ease-in-out infinite;
+}
+
+.nexus-logo-orbit {
+  animation: nexus-orbit-spin 22s linear infinite;
+}
+
+.nexus-logo-draw {
+  stroke-dasharray: 130;
+  stroke-dashoffset: 0;
+  animation: nexus-draw-path 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.nexus-logo-beam {
+  stroke-dasharray: 34 110;
+  stroke-dashoffset: 140;
+  animation: nexus-beam-travel 3.4s ease-in-out 0.9s infinite;
+}
+
+.nexus-node {
+  animation: nexus-node-glow 2.6s ease-in-out infinite;
+}
+
+.nexus-node-2 {
+  animation-delay: 0.45s;
+}
+
+.nexus-node-3 {
+  animation-delay: 0.9s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nexus-logo-float,
+  .nexus-logo-aura,
+  .nexus-logo-orbit,
+  .nexus-logo-draw,
+  .nexus-logo-beam,
+  .nexus-node {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+}

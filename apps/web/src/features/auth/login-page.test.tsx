@@ -44,7 +44,7 @@ describe('LoginPage e protecao de rotas (T01.5)', () => {
       ),
     );
 
-    renderAppAt('/');
+    renderAppAt('/dashboard');
 
     expect(await screen.findByRole('heading', { name: /entrar na sua conta/i })).toBeInTheDocument();
   });

@@ -12,7 +12,6 @@ import {
   Menu,
   Moon,
   Settings,
-  ShieldCheck,
   Sun,
   Target,
   Users,
@@ -20,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { USER_ROLE_LABELS } from '@nexus/shared';
+import { NexusBrand } from '@/components/brand/nexus-logo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/hooks/use-theme';
@@ -120,14 +120,8 @@ export function AppShellLayout({ children }: { children: ReactNode }) {
     <div className="relative flex min-h-screen w-full max-w-full overflow-x-clip bg-canvas text-ink">
       {/* Sidebar Desktop */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-border-subtle bg-surface lg:flex">
-        <div className="flex h-16 items-center gap-2.5 border-b border-border-subtle px-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand/15 text-brand">
-            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold tracking-tight text-ink">Nexus CRM</p>
-            <p className="truncate text-xs text-muted">Gestao Comercial</p>
-          </div>
+        <div className="flex h-16 items-center border-b border-border-subtle px-5">
+          <NexusBrand subtitle="Gestão Comercial" size="sm" />
         </div>
 
         <div className="flex-1 overflow-y-auto p-4">{renderNavLinks()}</div>
@@ -165,10 +159,7 @@ export function AppShellLayout({ children }: { children: ReactNode }) {
           />
           <div className="relative z-50 flex w-72 max-w-[85vw] flex-col bg-surface shadow-xl">
             <div className="flex h-16 items-center justify-between border-b border-border-subtle px-4">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-brand" aria-hidden="true" />
-                <span className="font-bold text-ink">Nexus CRM</span>
-              </div>
+              <NexusBrand size="sm" />
               <Button
                 variant="ghost"
                 size="icon"

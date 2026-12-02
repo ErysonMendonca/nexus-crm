@@ -9,6 +9,9 @@ import { AppShellLayout } from '@/layouts/app-shell-layout';
 const OnboardingTour = lazy(() =>
   import('@/features/onboarding/onboarding-tour').then((m) => ({ default: m.OnboardingTour })),
 );
+const WelcomePage = lazy(() =>
+  import('@/features/welcome/welcome-page').then((m) => ({ default: m.WelcomePage })),
+);
 
 const DashboardPage = lazy(() =>
   import('@/features/dashboard/dashboard-page').then((m) => ({ default: m.DashboardPage })),
@@ -102,6 +105,31 @@ function PublicOnlyRoute() {
   return <Outlet />;
 }
 
+function HomeRoute() {
+  const { session, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
+        <div className="w-full max-w-md space-y-3">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (session) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return (
+    <Suspense fallback={<RouteLoadingFallback />}>
+      <WelcomePage />
+    </Suspense>
+  );
+}
+
 function TeamsGuard() {
   const { session } = useAuth();
   if (!session?.permissions.canViewTeams) {
@@ -113,12 +141,29 @@ function TeamsGuard() {
 export function AppRoutes() {
   return (
     <Routes>
+      <Route path="/" element={<HomeRoute />} />
+      <Route
+        path="/welcome"
+        element={
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <WelcomePage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/boas-vindas"
+        element={
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <WelcomePage />
+          </Suspense>
+        }
+      />
+
       <Route element={<PublicOnlyRoute />}>
         <Route path="/login" element={<LoginPage />} />
       </Route>
 
       <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/crm" element={<CrmPage />} />
         <Route path="/crm/negocios/:id" element={<DealDetailPage />} />
@@ -135,7 +180,7 @@ export function AppRoutes() {
         <Route path="/perfil" element={<Navigate to="/configuracoes" replace />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
