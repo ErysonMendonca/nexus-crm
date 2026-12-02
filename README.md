@@ -2,6 +2,9 @@
 
 Sistema SaaS de gestão comercial desenvolvido em português do Brasil (`pt-BR`) para pequenas empresas e equipes de vendas, com arquitetura modular por domínio, isolamento multi-tenant no banco e na API, controle de acesso por perfil (RBAC), histórico imutável de negociações e dados exclusivamente fictícios.
 
+**Demonstração online (Vercel + Supabase PostgreSQL):** https://nexus-crm-umber-two.vercel.app  
+*(Contas de teste fictícias na seção [Contas Fictícias de Demonstração](#contas-fictícias-de-demonstração) — senha `NexusDemo2026!`)*
+
 ![Dashboard do Nexus CRM em tema escuro](./docs/assets/dashboard-dark.png)
 
 ---
