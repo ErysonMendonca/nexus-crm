@@ -6,6 +6,7 @@ import {
   type AuditEntityType,
   type AuditLogItemDto,
 } from '@nexus/shared';
+import { textContains } from '../../shared/db-filter.js';
 import { canAccessUserScope } from '../../shared/scope.js';
 
 export async function registerAuditRoutes(app: FastifyInstance): Promise<void> {
@@ -37,7 +38,7 @@ export async function registerAuditRoutes(app: FastifyInstance): Promise<void> {
       }
 
       if (query.entityType) where.entityType = query.entityType;
-      if (query.action) where.action = { contains: query.action };
+      if (query.action) where.action = textContains(query.action);
 
       if (query.from || query.to) {
         where.createdAt = {

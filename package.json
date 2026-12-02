@@ -17,6 +17,7 @@
     "dev:api": "cross-env NODE_OPTIONS=--max-old-space-size=512 npm run dev -w @nexus/api",
     "dev:web": "cross-env NODE_OPTIONS=--max-old-space-size=768 npm run dev -w @nexus/web",
     "build": "npm run build -w @nexus/shared && npm run build -w @nexus/api && cross-env NODE_OPTIONS=--max-old-space-size=768 npm run build -w @nexus/web",
+    "vercel-build": "npm run db:generate:pg -w @nexus/api && npm run build -w @nexus/shared && npm run build -w @nexus/api && npm run build -w @nexus/web",
     "typecheck": "npm run typecheck -w @nexus/shared && npm run typecheck -w @nexus/api && npm run typecheck -w @nexus/web",
     "lint": "eslint .",
     "format": "prettier --write .",

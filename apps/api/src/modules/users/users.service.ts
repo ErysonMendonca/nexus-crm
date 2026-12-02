@@ -13,6 +13,7 @@ import type {
   UserRole,
 } from '@nexus/shared';
 import { resolvePeriodRange } from '../../shared/dates.js';
+import { textContains } from '../../shared/db-filter.js';
 import { Errors } from '../../shared/http-error.js';
 import { hashPassword } from '../../shared/password.js';
 import type { ActorContext } from '../../shared/scope.js';
@@ -126,7 +127,7 @@ export async function listUsers(
   if (query.active === 'true') where.active = true;
   if (query.active === 'false') where.active = false;
   if (query.search) {
-    where.OR = [{ name: { contains: query.search } }, { email: { contains: query.search } }];
+    where.OR = [{ name: textContains(query.search) }, { email: textContains(query.search) }];
   }
 
   const [total, rows] = await Promise.all([

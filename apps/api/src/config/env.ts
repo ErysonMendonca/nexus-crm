@@ -31,6 +31,7 @@ export const envSchema = z.object({
         .filter(Boolean),
     ),
   COOKIE_SECURE: booleanStringSchema.default(false),
+  TRUST_PROXY: booleanStringSchema.default(false),
   DEFAULT_TIMEZONE: z.string().min(1).default('America/Recife'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
 });
@@ -38,5 +39,32 @@ export const envSchema = z.object({
 export type AppEnv = z.infer<typeof envSchema>;
 
 export function parseEnv(rawEnv: Record<string, string | undefined>): AppEnv {
-  return envSchema.parse(rawEnv);
+  const isVercel = rawEnv.VERCEL === '1';
+  const normalized: Record<string, string | undefined> = { ...rawEnv };
+
+  if (isVercel) {
+    if (normalized.COOKIE_SECURE === undefined) {
+      normalized.COOKIE_SECURE = 'true';
+    }
+    if (normalized.TRUST_PROXY === undefined) {
+      normalized.TRUST_PROXY = 'true';
+    }
+  }
+
+  const parsed = envSchema.parse(normalized);
+
+  if (isVercel) {
+    const extraOrigins = [
+      rawEnv.VERCEL_URL,
+      rawEnv.VERCEL_BRANCH_URL,
+      rawEnv.VERCEL_PROJECT_PRODUCTION_URL,
+    ]
+      .filter((host): host is string => Boolean(host && host.trim()))
+      .map((host) => (host.startsWith('http') ? host.trim() : `https://${host.trim()}`));
+
+    const merged = Array.from(new Set([...parsed.CORS_ORIGIN, ...extraOrigins]));
+    return { ...parsed, CORS_ORIGIN: merged };
+  }
+
+  return parsed;
 }

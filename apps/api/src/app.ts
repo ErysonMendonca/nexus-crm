@@ -82,7 +82,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
               censor: '[REDACTED]',
             },
           },
-    trustProxy: false,
+    trustProxy: env.TRUST_PROXY,
   });
 
   app.setValidatorCompiler(validatorCompiler);

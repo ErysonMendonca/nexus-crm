@@ -1,0 +1,282 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  timezone  String   @default("America/Recife")
+  currency  String   @default("BRL")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  users          User[]
+  sessions       Session[]
+  customers      Customer[]
+  pipelineStages PipelineStage[]
+  deals          Deal[]
+  dealHistory    DealHistory[]
+  interactions   Interaction[]
+  tasks          Task[]
+  goals          Goal[]
+  auditLogs      AuditLog[]
+
+  @@map("organizations")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  organizationId  String    @map("organization_id")
+  managerId       String?   @map("manager_id")
+  name            String
+  email           String    @unique
+  passwordHash    String    @map("password_hash")
+  role            String    @default("CONSULTANT")
+  active          Boolean   @default(true)
+  tokenVersion    Int       @default(1) @map("token_version")
+  themePreference String    @default("dark") @map("theme_preference")
+  lastLoginAt     DateTime? @map("last_login_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  organization     Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  manager          User?         @relation("ManagerSubordinates", fields: [managerId], references: [id], onDelete: Restrict)
+  subordinates     User[]        @relation("ManagerSubordinates")
+  sessions         Session[]
+  ownedCustomers   Customer[]    @relation("CustomerOwner")
+  ownedDeals       Deal[]        @relation("DealOwner")
+  dealHistoryActor DealHistory[] @relation("DealHistoryActor")
+  dealHistoryFrom  DealHistory[] @relation("DealHistoryFromOwner")
+  dealHistoryTo    DealHistory[] @relation("DealHistoryToOwner")
+  interactions     Interaction[] @relation("InteractionAuthor")
+  assignedTasks    Task[]        @relation("TaskAssignee")
+  createdTasks     Task[]        @relation("TaskCreator")
+  individualGoals  Goal[]        @relation("GoalUser")
+  teamGoals        Goal[]        @relation("GoalManager")
+  auditLogs        AuditLog[]    @relation("AuditActor")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, managerId, active])
+  @@index([organizationId, role, active])
+  @@map("users")
+}
+
+model Session {
+  id               String    @id @default(cuid())
+  organizationId   String    @map("organization_id")
+  userId           String    @map("user_id")
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  userAgent        String?   @map("user_agent")
+  ipAddress        String?   @map("ip_address")
+  expiresAt        DateTime  @map("expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
+
+  @@index([userId, revokedAt, expiresAt])
+  @@index([organizationId, userId])
+  @@map("sessions")
+}
+
+model Customer {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  ownerId        String    @map("owner_id")
+  name           String
+  companyName    String?   @map("company_name")
+  email          String?
+  phone          String?
+  classification String    @default("LEAD")
+  notes          String?
+  archivedAt     DateTime? @map("archived_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  owner        User          @relation("CustomerOwner", fields: [organizationId, ownerId], references: [organizationId, id], onDelete: Restrict)
+  deals        Deal[]
+  interactions Interaction[]
+  tasks        Task[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, archivedAt, ownerId, createdAt])
+  @@index([organizationId, archivedAt, classification])
+  @@map("customers")
+}
+
+model PipelineStage {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  name           String
+  position       Int
+  color          String
+  type           String
+  isDefault      Boolean  @default(false) @map("is_default")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  deals        Deal[]
+  historyFrom  DealHistory[] @relation("DealHistoryFromStage")
+  historyTo    DealHistory[] @relation("DealHistoryToStage")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, name])
+  @@index([organizationId, position])
+  @@map("pipeline_stages")
+}
+
+model Deal {
+  id              String    @id @default(cuid())
+  organizationId  String    @map("organization_id")
+  customerId      String    @map("customer_id")
+  ownerId         String    @map("owner_id")
+  stageId         String    @map("stage_id")
+  title           String
+  amountCents     Int       @map("amount_cents")
+  priority        String    @default("MEDIUM")
+  expectedCloseAt DateTime? @map("expected_close_at")
+  closedAt        DateTime? @map("closed_at")
+  lossReason      String?   @map("loss_reason")
+  archivedAt      DateTime? @map("archived_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  customer     Customer      @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict)
+  owner        User          @relation("DealOwner", fields: [organizationId, ownerId], references: [organizationId, id], onDelete: Restrict)
+  stage        PipelineStage @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
+  history      DealHistory[]
+  interactions Interaction[]
+  tasks        Task[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, archivedAt, stageId, ownerId])
+  @@index([organizationId, archivedAt, closedAt, ownerId])
+  @@index([organizationId, customerId, archivedAt])
+  @@map("deals")
+}
+
+model DealHistory {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  dealId         String   @map("deal_id")
+  actorId        String   @map("actor_id")
+  eventType      String   @map("event_type")
+  fromStageId    String?  @map("from_stage_id")
+  toStageId      String?  @map("to_stage_id")
+  fromOwnerId    String?  @map("from_owner_id")
+  toOwnerId      String?  @map("to_owner_id")
+  note           String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  deal         Deal           @relation(fields: [organizationId, dealId], references: [organizationId, id], onDelete: Restrict)
+  actor        User           @relation("DealHistoryActor", fields: [organizationId, actorId], references: [organizationId, id], onDelete: Restrict)
+  fromStage    PipelineStage? @relation("DealHistoryFromStage", fields: [fromStageId], references: [id], onDelete: Restrict)
+  toStage      PipelineStage? @relation("DealHistoryToStage", fields: [toStageId], references: [id], onDelete: Restrict)
+  fromOwner    User?          @relation("DealHistoryFromOwner", fields: [fromOwnerId], references: [id], onDelete: Restrict)
+  toOwner      User?          @relation("DealHistoryToOwner", fields: [toOwnerId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, dealId, createdAt])
+  @@map("deal_history")
+}
+
+model Interaction {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  customerId     String   @map("customer_id")
+  dealId         String?  @map("deal_id")
+  authorId       String   @map("author_id")
+  type           String
+  content        String
+  occurredAt     DateTime @default(now()) @map("occurred_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  customer     Customer     @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict)
+  deal         Deal?        @relation(fields: [dealId], references: [id], onDelete: Restrict)
+  author       User         @relation("InteractionAuthor", fields: [organizationId, authorId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, customerId, occurredAt])
+  @@index([organizationId, dealId, occurredAt])
+  @@map("interactions")
+}
+
+model Task {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  assigneeId     String    @map("assignee_id")
+  createdById    String    @map("created_by_id")
+  customerId     String?   @map("customer_id")
+  dealId         String?   @map("deal_id")
+  title          String
+  description    String?
+  type           String    @default("TASK")
+  dueAt          DateTime  @map("due_at")
+  priority       String    @default("MEDIUM")
+  status         String    @default("PENDING")
+  completedAt    DateTime? @map("completed_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  assignee     User         @relation("TaskAssignee", fields: [organizationId, assigneeId], references: [organizationId, id], onDelete: Restrict)
+  createdBy    User         @relation("TaskCreator", fields: [organizationId, createdById], references: [organizationId, id], onDelete: Restrict)
+  customer     Customer?    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  deal         Deal?        @relation(fields: [dealId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, assigneeId, status, dueAt])
+  @@index([organizationId, dueAt, status])
+  @@map("tasks")
+}
+
+model Goal {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  scope          String
+  userId         String?   @map("user_id")
+  managerId      String?   @map("manager_id")
+  periodStart    DateTime  @map("period_start")
+  periodEnd      DateTime  @map("period_end")
+  targetCents    Int       @map("target_cents")
+  archivedAt     DateTime? @map("archived_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user         User?        @relation("GoalUser", fields: [userId], references: [id], onDelete: Restrict)
+  manager      User?        @relation("GoalManager", fields: [managerId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, archivedAt, scope, periodStart, periodEnd])
+  @@map("goals")
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  actorId        String   @map("actor_id")
+  entityType     String   @map("entity_type")
+  entityId       String   @map("entity_id")
+  action         String
+  metadataJson   String   @map("metadata_json")
+  ipAddress      String?  @map("ip_address")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  actor        User         @relation("AuditActor", fields: [organizationId, actorId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, entityType, entityId, createdAt])
+  @@index([organizationId, actorId, createdAt])
+  @@map("audit_logs")
+}

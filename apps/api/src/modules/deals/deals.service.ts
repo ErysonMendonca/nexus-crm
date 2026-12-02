@@ -17,6 +17,7 @@ import type {
   TransferDealInput,
   UpdateDealInput,
 } from '@nexus/shared';
+import { textContains } from '../../shared/db-filter.js';
 import { Errors } from '../../shared/http-error.js';
 import {
   buildOwnerScopeWhere,
@@ -89,9 +90,9 @@ function buildDealsWhere(actor: ActorContext, query: ListDealsQuery): Prisma.Dea
 
   if (query.search) {
     where.OR = [
-      { title: { contains: query.search } },
-      { customer: { name: { contains: query.search } } },
-      { customer: { companyName: { contains: query.search } } },
+      { title: textContains(query.search) },
+      { customer: { name: textContains(query.search) } },
+      { customer: { companyName: textContains(query.search) } },
     ];
   }
 

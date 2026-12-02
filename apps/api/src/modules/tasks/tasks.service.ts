@@ -10,6 +10,7 @@ import type {
   TaskType,
   UpdateTaskInput,
 } from '@nexus/shared';
+import { textContains } from '../../shared/db-filter.js';
 import { Errors } from '../../shared/http-error.js';
 import {
   buildOwnerScopeWhere,
@@ -143,8 +144,8 @@ export async function listTasks(
 
   if (query.search) {
     where.OR = [
-      { title: { contains: query.search } },
-      { description: { contains: query.search } },
+      { title: textContains(query.search) },
+      { description: textContains(query.search) },
     ];
   }
 

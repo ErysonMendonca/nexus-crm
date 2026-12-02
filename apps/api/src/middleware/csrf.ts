@@ -25,8 +25,22 @@ export function createOriginCheckHook(env: AppEnv) {
     const refererOrigin = extractOrigin(request.headers.referer);
     const candidateOrigin = originHeader ?? refererOrigin;
 
-    if (candidateOrigin && !env.CORS_ORIGIN.includes(candidateOrigin)) {
-      throw Errors.forbidden('Origem da requisicao nao autorizada.', 'CSRF_INVALID');
+    if (candidateOrigin) {
+      let allowed = env.CORS_ORIGIN.includes(candidateOrigin);
+      if (!allowed && env.TRUST_PROXY) {
+        const rawHost = request.headers['x-forwarded-host'] ?? request.headers.host;
+        const requestHost = Array.isArray(rawHost) ? rawHost[0] : rawHost;
+        try {
+          if (requestHost && new URL(candidateOrigin).host === requestHost) {
+            allowed = true;
+          }
+        } catch {
+          allowed = false;
+        }
+      }
+      if (!allowed) {
+        throw Errors.forbidden('Origem da requisicao nao autorizada.', 'CSRF_INVALID');
+      }
     }
   };
 }

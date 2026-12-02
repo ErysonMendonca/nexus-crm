@@ -13,6 +13,7 @@ import type {
   TransferCustomerInput,
   UpdateCustomerInput,
 } from '@nexus/shared';
+import { textContains } from '../../shared/db-filter.js';
 import { Errors } from '../../shared/http-error.js';
 import {
   buildOwnerScopeWhere,
@@ -133,10 +134,10 @@ export async function listCustomers(
 
   if (query.search) {
     where.OR = [
-      { name: { contains: query.search } },
-      { companyName: { contains: query.search } },
-      { email: { contains: query.search } },
-      { phone: { contains: query.search } },
+      { name: textContains(query.search) },
+      { companyName: textContains(query.search) },
+      { email: textContains(query.search) },
+      { phone: textContains(query.search) },
     ];
   }
 
