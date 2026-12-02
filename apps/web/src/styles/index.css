@@ -173,13 +173,94 @@ html.dark {
   animation-delay: 0.9s;
 }
 
+/* ============================================================================
+   Nexus CRM — Tela de Loading, Grade Arquitetonica e Fluxo no Login
+   ============================================================================ */
+.nexus-grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--border-subtle) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--border-subtle) 55%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 35%, transparent 100%);
+}
+
+@keyframes nexus-bar-once {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+@keyframes nexus-bar-loop {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes nexus-drift-figure8 {
+  0% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(26px, -16px, 0) rotate(6deg);
+  }
+  50% {
+    transform: translate3d(0px, 8px, 0) rotate(0deg);
+  }
+  75% {
+    transform: translate3d(-26px, -14px, 0) rotate(-6deg);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg);
+  }
+}
+
+@keyframes nexus-loader-rise {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.nexus-loader-emblem {
+  animation: nexus-loader-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.nexus-loader-bar-once {
+  animation: nexus-bar-once 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.nexus-loader-bar-loop {
+  animation: nexus-bar-loop 1.4s ease-in-out infinite;
+}
+
+.nexus-login-drift {
+  animation: nexus-drift-figure8 11s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nexus-logo-float,
   .nexus-logo-aura,
   .nexus-logo-orbit,
   .nexus-logo-draw,
   .nexus-logo-beam,
-  .nexus-node {
+  .nexus-node,
+  .nexus-loader-emblem,
+  .nexus-loader-bar-once,
+  .nexus-loader-bar-loop,
+  .nexus-login-drift {
     animation: none;
     stroke-dasharray: none;
     stroke-dashoffset: 0;

@@ -33,8 +33,8 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe('WelcomePage — Recepcao, Beneficios, Planos e Logo Animada', () => {
-  it('exibe logo, beneficios e planos do CRM com alternancia mensal/anual e fluxo para login demo', async () => {
+describe('WelcomePage — Recepcao editorial, Beneficios, Planos e Logo Fluida', () => {
+  it('exibe logo fluida, beneficios e planos sem badges genericos, alterna mensal/anual e navega ao login demo', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
         JSON.stringify({ error: { code: 'UNAUTHORIZED', message: 'Autenticacao obrigatoria.' } }),
@@ -46,12 +46,14 @@ describe('WelcomePage — Recepcao, Beneficios, Planos e Logo Animada', () => {
     renderPublicApp('/');
 
     expect(
-      await screen.findByRole('heading', { name: /transforme leads em vendas previsíveis/i }),
+      await screen.findByRole('heading', {
+        name: /controle real do funil comercial, do primeiro contato ao fechamento/i,
+      }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('img', { name: /logo nexus crm/i }).length).toBeGreaterThan(0);
 
     // Beneficios e planos visiveis (padrao: anual com -20%)
-    expect(screen.getByText(/funil kanban visual e acessível/i)).toBeInTheDocument();
+    expect(screen.getByText(/funil kanban com controle total/i)).toBeInTheDocument();
     expect(screen.getByText('R$ 159')).toBeInTheDocument();
 
     // Alternar para cobranca mensal atualiza precos
@@ -68,6 +70,6 @@ describe('WelcomePage — Recepcao, Beneficios, Planos e Logo Animada', () => {
 
     expect(await screen.findByRole('heading', { name: /entrar na sua conta/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/e-mail/i)).toHaveValue('admin@horizonte.demo');
-    expect(screen.getByText(/demonstração do plano profissional/i)).toBeInTheDocument();
+    expect(screen.getByText(/demonstração do plano/i)).toBeInTheDocument();
   });
 });

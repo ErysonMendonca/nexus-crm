@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { NexusLoadingScreen } from '@/components/brand/nexus-loading-screen';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/auth-context';
 import { LoginPage } from '@/features/auth/login-page';
@@ -63,14 +64,7 @@ function ProtectedRoute() {
   const { session, isLoading } = useAuth();
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
-        <div className="w-full max-w-md space-y-3">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      </div>
-    );
+    return <NexusLoadingScreen persistent caption="Verificando sessão" />;
   }
 
   if (!session) {
@@ -109,14 +103,7 @@ function HomeRoute() {
   const { session, isLoading } = useAuth();
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
-        <div className="w-full max-w-md space-y-3">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      </div>
-    );
+    return <NexusLoadingScreen persistent caption="Carregando Nexus CRM" />;
   }
 
   if (session) {

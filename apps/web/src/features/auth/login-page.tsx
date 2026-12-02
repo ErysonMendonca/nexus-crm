@@ -2,22 +2,11 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  AlertCircle,
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  Moon,
-  Sparkles,
-  Sun,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, Mail, Moon, Sun } from 'lucide-react';
 import { loginSchema, type LoginInput } from '@nexus/shared';
-import { NexusLogoMark } from '@/components/brand/nexus-logo';
-import { Badge } from '@/components/ui/badge';
+import { NexusLoadingScreen } from '@/components/brand/nexus-loading-screen';
+import { NexusBrand, NexusLogoMark } from '@/components/brand/nexus-logo';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTheme } from '@/hooks/use-theme';
@@ -47,6 +36,12 @@ const PLAN_LABELS: Record<string, string> = {
   profissional: 'Profissional',
   enterprise: 'Enterprise',
 };
+
+const BRAND_PILLARS = [
+  { code: '01', text: 'Pipeline Kanban e histórico imutável em tempo real' },
+  { code: '02', text: 'Metas por equipe, ranking comercial e relatórios conciliados' },
+  { code: '03', text: 'Sessões HttpOnly, CSRF e isolamento estrito por organização' },
+] as const;
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -97,169 +92,205 @@ export function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full max-w-full flex-col items-center justify-center overflow-x-clip bg-canvas px-4 py-12">
-      {/* Brilho ambiente sutil atras da logo */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.16),rgba(6,182,212,0.06)_48%,transparent_72%)]"
-      />
+    <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-canvas text-ink lg:grid lg:grid-cols-12">
+      {/* Tela de abertura leve com logo Nexus */}
+      <NexusLoadingScreen durationMs={700} caption="Autenticação segura" />
 
-      {/* Barra superior (voltar para welcome + alternador de tema) */}
-      <div className="absolute inset-x-4 top-4 z-10 flex items-center justify-between">
-        <Link
-          to="/welcome"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface/85 px-3 py-1.5 text-xs font-medium text-muted backdrop-blur-xs transition-colors hover:bg-elevated hover:text-ink"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Apresentação e planos
-        </Link>
+      {/* Painel esquerdo arquitetonico com logo em movimento continuo (desktop) */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border-subtle bg-surface/65 p-10 lg:col-span-6 lg:flex xl:p-14">
+        <div
+          aria-hidden="true"
+          className="nexus-grid-bg pointer-events-none absolute inset-0 opacity-45"
+        />
 
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={toggleTheme}
-          aria-label={resolvedTheme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
-          title={resolvedTheme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
-        >
-          {resolvedTheme === 'dark' ? (
-            <Sun className="h-4 w-4 text-warning" aria-hidden="true" />
-          ) : (
-            <Moon className="h-4 w-4 text-brand" aria-hidden="true" />
-          )}
-        </Button>
-      </div>
-
-      <div className="relative z-10 w-full max-w-md space-y-6 pt-6">
-        <div className="flex flex-col items-center text-center">
-          <NexusLogoMark size="xl" animated className="mb-5" />
-          <h1 className="text-2xl font-bold tracking-tight text-ink">
-            Nexus{' '}
-            <span className="bg-gradient-to-r from-brand to-accent bg-clip-text text-transparent">
-              CRM
-            </span>
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Gestão comercial segura para pequenas empresas e equipes de vendas
-          </p>
-          {selectedPlanLabel ? (
-            <Badge variant="primary" className="mt-2.5">
-              <Sparkles className="mr-1 h-3 w-3" aria-hidden="true" />
-              Demonstração do plano {selectedPlanLabel}
-            </Badge>
-          ) : null}
+        <div className="relative z-10 flex items-center justify-between">
+          <Link to="/welcome">
+            <NexusBrand subtitle="Gestão Comercial" size="sm" />
+          </Link>
+          <Link
+            to="/welcome"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-ink"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Voltar à apresentação
+          </Link>
         </div>
 
-        <Card className="border-border-subtle/90 shadow-xl">
-          <CardHeader>
-            <CardTitle>Entrar na sua conta</CardTitle>
-            <CardDescription>
-              Informe seu e-mail corporativo e senha para acessar sua organização.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-              {serverError ? (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2.5 rounded-lg border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-sm text-danger"
-                >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{serverError}</span>
-                </div>
-              ) : null}
+        {/* Emblema Nexus em fluxo continuo (figura-8) */}
+        <div className="relative z-10 my-12 flex flex-col items-center justify-center">
+          <div className="nexus-login-drift">
+            <NexusLogoMark size="xl" animated />
+          </div>
+          <p className="mt-10 max-w-md text-center text-2xl font-semibold tracking-[-0.02em] text-ink">
+            Sua operação comercial organizada em um só fluxo.
+          </p>
+          <p className="mt-2.5 max-w-sm text-center text-sm leading-relaxed text-muted">
+            Do primeiro contato ao fechamento, com dados reais e histórico preservado.
+          </p>
+        </div>
 
-              <div>
-                <Label htmlFor="login-email">E-mail</Label>
-                <div className="relative">
-                  <Mail
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    id="login-email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="voce@empresa.demo"
-                    hasError={Boolean(errors.email)}
-                    className="pl-9"
-                    {...register('email')}
-                  />
-                </div>
-                {errors.email ? (
-                  <p role="alert" className="mt-1 text-xs text-danger">
-                    {errors.email.message}
-                  </p>
-                ) : null}
-              </div>
-
-              <div>
-                <Label htmlFor="login-password">Senha</Label>
-                <div className="relative">
-                  <Lock
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    id="login-password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    placeholder="Sua senha"
-                    hasError={Boolean(errors.password)}
-                    className="pl-9 pr-10"
-                    {...register('password')}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:text-ink cursor-pointer"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-                {errors.password ? (
-                  <p role="alert" className="mt-1 text-xs text-danger">
-                    {errors.password.message}
-                  </p>
-                ) : null}
-              </div>
-
-              <Button type="submit" className="w-full" isLoading={isSubmitting}>
-                Entrar
-              </Button>
-            </form>
-
-            {/* Atalho de preenchimento rapido para contas ficticias de demonstracao */}
-            <div className="border-t border-border-subtle pt-4">
-              <p className="mb-2 text-center text-xs text-muted">
-                Acesso rápido para demonstração (dados fictícios):
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                {Object.entries(DEMO_ACCOUNTS).map(([key, acc]) => (
-                  <Button
-                    key={key}
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fillDemoAccount(key)}
-                    className="text-xs"
-                  >
-                    {acc.label}
-                  </Button>
-                ))}
-              </div>
+        <div className="relative z-10 space-y-3 border-t border-border-subtle pt-6">
+          {BRAND_PILLARS.map((pillar) => (
+            <div key={pillar.code} className="flex items-center gap-3 text-xs text-muted">
+              <span className="font-mono text-[11px] text-brand">{pillar.code}</span>
+              <span>{pillar.text}</span>
             </div>
-          </CardContent>
-        </Card>
+          ))}
+        </div>
+      </aside>
 
-        <p className="text-center text-xs text-muted">
+      {/* Painel direito — Formulario de autenticacao */}
+      <main className="relative flex min-h-screen flex-col justify-between px-4 py-6 sm:px-8 lg:col-span-6 lg:px-14">
+        <div className="flex items-center justify-between">
+          <Link
+            to="/welcome"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-ink lg:invisible"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Apresentação e planos
+          </Link>
+
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={toggleTheme}
+            aria-label={resolvedTheme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
+            title={resolvedTheme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
+          >
+            {resolvedTheme === 'dark' ? (
+              <Sun className="h-4 w-4 text-warning" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4 text-brand" aria-hidden="true" />
+            )}
+          </Button>
+        </div>
+
+        <div className="mx-auto my-8 w-full max-w-sm space-y-7">
+          {/* Logo animada tambem no mobile */}
+          <div className="flex flex-col items-center text-center lg:hidden">
+            <div className="nexus-login-drift mb-4">
+              <NexusLogoMark size="lg" animated />
+            </div>
+            <p className="text-lg font-semibold tracking-tight text-ink">Nexus CRM</p>
+          </div>
+
+          <div>
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink">
+              Entrar na sua conta
+            </h1>
+            <p className="mt-1.5 text-sm text-muted">
+              Informe seu e-mail corporativo e senha para acessar sua organização.
+            </p>
+            {selectedPlanLabel ? (
+              <p className="mt-2 border-l-2 border-brand pl-3 text-xs text-muted">
+                Demonstração do plano <strong className="text-ink">{selectedPlanLabel}</strong> —
+                credenciais fictícias preenchidas abaixo.
+              </p>
+            ) : null}
+          </div>
+
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+            {serverError ? (
+              <div
+                role="alert"
+                className="flex items-start gap-2.5 rounded-lg border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-sm text-danger"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{serverError}</span>
+              </div>
+            ) : null}
+
+            <div>
+              <Label htmlFor="login-email">E-mail</Label>
+              <div className="relative">
+                <Mail
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                  aria-hidden="true"
+                />
+                <Input
+                  id="login-email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="voce@empresa.demo"
+                  hasError={Boolean(errors.email)}
+                  className="pl-9"
+                  {...register('email')}
+                />
+              </div>
+              {errors.email ? (
+                <p role="alert" className="mt-1 text-xs text-danger">
+                  {errors.email.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div>
+              <Label htmlFor="login-password">Senha</Label>
+              <div className="relative">
+                <Lock
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                  aria-hidden="true"
+                />
+                <Input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Sua senha"
+                  hasError={Boolean(errors.password)}
+                  className="pl-9 pr-10"
+                  {...register('password')}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:text-ink cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+              {errors.password ? (
+                <p role="alert" className="mt-1 text-xs text-danger">
+                  {errors.password.message}
+                </p>
+              ) : null}
+            </div>
+
+            <Button type="submit" className="w-full" isLoading={isSubmitting}>
+              Entrar
+            </Button>
+          </form>
+
+          {/* Preenchimento rapido para testes de perfil */}
+          <div className="border-t border-border-subtle pt-5">
+            <p className="mb-2.5 text-xs text-muted">
+              Preencher acesso demonstrativo por perfil:
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {Object.entries(DEMO_ACCOUNTS).map(([key, acc]) => (
+                <Button
+                  key={key}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fillDemoAccount(key)}
+                  className="text-xs"
+                >
+                  {acc.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <p className="text-center text-xs text-muted lg:text-left">
           Sessões protegidas por cookies HttpOnly, CSRF e isolamento por organização.
         </p>
-      </div>
+      </main>
     </div>
   );
 }

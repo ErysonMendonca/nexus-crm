@@ -2,34 +2,32 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  ArrowUpRight,
   BarChart3,
   CalendarClock,
   Check,
   Columns3,
-  GraduationCap,
-  History,
   Moon,
   ShieldCheck,
-  Sparkles,
   Sun,
   Target,
   Users,
-  UsersRound,
 } from 'lucide-react';
+import { NexusFlowCompanion } from '@/components/brand/nexus-flow-track';
+import { NexusLoadingScreen } from '@/components/brand/nexus-loading-screen';
 import { NexusBrand, NexusLogoMark } from '@/components/brand/nexus-logo';
-import { Badge } from '@/components/ui/badge';
+import { ScrollReveal } from '@/components/brand/scroll-reveal';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog } from '@/components/ui/dialog';
 import { useAuth } from '@/features/auth/auth-context';
 import { useTheme } from '@/hooks/use-theme';
 import { cn } from '@/lib/cn';
 
-interface BenefitItem {
+interface CapabilityItem {
+  code: string;
   icon: typeof Columns3;
   title: string;
   description: string;
-  accentClass: string;
 }
 
 interface CrmPlan {
@@ -38,54 +36,53 @@ interface CrmPlan {
   tagline: string;
   monthlyPrice: number;
   annualPrice: number;
-  highlight?: boolean;
-  badge?: string;
+  recommended?: boolean;
   ctaLabel: string;
   features: string[];
 }
 
-const BENEFITS: BenefitItem[] = [
+const CAPABILITIES: CapabilityItem[] = [
   {
+    code: '01',
     icon: Columns3,
-    title: 'Funil Kanban visual e acessível',
+    title: 'Funil Kanban com controle total',
     description:
-      'Arraste oportunidades entre etapas ou use o seletor acessível em cada card, com contagem e somatório financeiro em BRL atualizados na hora.',
-    accentClass: 'bg-brand/15 text-brand',
+      'Movimente oportunidades por arrastar-e-soltar ou seletor acessível em cada card, com contagem e somatório financeiro por etapa atualizados na hora.',
   },
   {
+    code: '02',
     icon: BarChart3,
-    title: 'Dashboard com indicadores reais',
+    title: 'Indicadores reais sem planilhas paralelas',
     description:
-      'Acompanhe vendas ganhas, conversão, pipeline aberto, clientes ativos, metas e projeção linear calculados diretamente do banco de dados.',
-    accentClass: 'bg-accent/15 text-accent',
+      'Vendas ganhas, taxa de conversão, pipeline em aberto, atingimento de meta e projeção linear calculados diretamente sobre os dados persistidos.',
   },
   {
+    code: '03',
     icon: Users,
-    title: 'Carteira com histórico imutável',
+    title: 'Carteira e histórico que nunca se perdem',
     description:
-      'Centralize clientes, notas, ligações e reuniões sem perder dados ao arquivar ou transferir responsabilidades entre consultores.',
-    accentClass: 'bg-success/15 text-success',
+      'Cadastre clientes com bloqueio de e-mail duplicado, arquive sem apagar histórico e transfira carteiras preservando todas as interações anteriores.',
   },
   {
+    code: '04',
     icon: Target,
-    title: 'Metas em 3 níveis e ranking',
+    title: 'Metas em três níveis e ranking comercial',
     description:
-      'Defina metas para Organização, Equipes e Consultores com barra de progresso, saldo restante e ranking comercial automático.',
-    accentClass: 'bg-warning/15 text-warning',
+      'Acompanhe objetivos da organização, de cada equipe e de cada consultor com progresso, saldo restante e ranking automático por faturamento.',
   },
   {
+    code: '05',
     icon: CalendarClock,
-    title: 'Agenda, calendário e CSV seguro',
+    title: 'Agenda integrada e exportação CSV segura',
     description:
-      'Controle follow-ups vencidos em Lista ou Calendário mensal e exporte relatórios conciliados com proteção contra fórmulas maliciosas.',
-    accentClass: 'bg-brand/15 text-brand',
+      'Organize follow-ups em Lista ou Calendário mensal com alertas de vencimento e baixe relatórios conciliados protegidos contra fórmulas maliciosas.',
   },
   {
+    code: '06',
     icon: ShieldCheck,
-    title: 'Segurança e onboarding guiado',
+    title: 'Governança multi-tenant e onboarding guiado',
     description:
-      'Isolamento multi-tenant, senhas Argon2id, cookies HttpOnly, CSRF, auditoria completa e tutorial passo a passo para cada novo usuário.',
-    accentClass: 'bg-accent/15 text-accent',
+      'Isolamento estrito por organização, senhas Argon2id, sessões revogáveis, auditoria completa e tutorial passo a passo para cada novo usuário.',
   },
 ];
 
@@ -93,52 +90,50 @@ const PLANS: CrmPlan[] = [
   {
     id: 'essencial',
     name: 'Essencial',
-    tagline: 'Para consultores autônomos e operações comerciais iniciantes.',
+    tagline: 'Para consultores autônomos e operações comerciais enxutas.',
     monthlyPrice: 79,
     annualPrice: 63,
-    ctaLabel: 'Explorar plano Essencial',
+    ctaLabel: 'Explorar Essencial',
     features: [
       'Até 3 usuários ativos na organização',
       'Clientes e oportunidades ilimitados',
-      'Funil Kanban + visualização em lista',
+      'Funil Kanban e visualização em lista',
       'Agenda, tarefas e calendário mensal',
-      'Timeline cronológica de interações',
+      'Linha do tempo de interações comerciais',
       'Tutorial interativo de primeiros passos',
     ],
   },
   {
     id: 'profissional',
     name: 'Profissional',
-    tagline: 'Para equipes de vendas em crescimento que cobram metas reais.',
+    tagline: 'Para equipes de vendas em expansão com metas e gestão ativa.',
     monthlyPrice: 199,
     annualPrice: 159,
-    highlight: true,
-    badge: 'Mais popular',
+    recommended: true,
     ctaLabel: 'Começar no Profissional',
     features: [
       'Até 15 usuários (Admin, Gerentes e Consultores)',
-      'Tudo do plano Essencial incluso',
-      'Metas de Organização, Equipe e Consultor + Ranking',
+      'Todos os recursos do plano Essencial',
+      'Metas por Organização, Equipe e Consultor + Ranking',
       'Redistribuição de carteira preservando histórico',
-      'Relatórios conciliados e exportação CSV segura',
-      'Etapas do funil totalmente personalizáveis',
+      'Relatórios gerenciais e exportação CSV segura',
+      'Personalização e reordenação das etapas do funil',
     ],
   },
   {
     id: 'enterprise',
     name: 'Enterprise',
-    tagline: 'Para múltiplas equipes com governança, auditoria e escala.',
+    tagline: 'Para operações com múltiplas equipes e exigência de auditoria.',
     monthlyPrice: 449,
     annualPrice: 359,
-    badge: 'Governança total',
-    ctaLabel: 'Conhecer plano Enterprise',
+    ctaLabel: 'Conhecer Enterprise',
     features: [
       'Usuários e equipes ilimitados',
-      'Tudo do plano Profissional incluso',
-      'Isolamento multi-tenant em nível de banco e API',
-      'Trilha completa de auditoria filtrável por escopo',
-      'Configurações dedicadas de fuso e segurança',
-      'Onboarding assistido para toda a operação',
+      'Todos os recursos do plano Profissional',
+      'Isolamento multi-tenant no banco e na API',
+      'Trilha completa de auditoria por período e ator',
+      'Configurações dedicadas de fuso e governança',
+      'Onboarding assistido para toda a equipe comercial',
     ],
   },
 ];
@@ -146,27 +141,48 @@ const PLANS: CrmPlan[] = [
 const DEMO_PERSONAS = [
   {
     key: 'admin',
+    index: 'A',
     role: 'Administrador',
     name: 'Marina Vasconcelos',
     email: 'admin@horizonte.demo',
-    summary: 'Visão global da organização, equipes, etapas do funil, metas e auditoria.',
-    icon: ShieldCheck,
+    summary: 'Acesso integral à organização, equipes, etapas do funil, metas e trilha de auditoria.',
   },
   {
     key: 'manager',
+    index: 'G',
     role: 'Gerente',
     name: 'Carlos Eduardo Rocha',
     email: 'gerente.norte@horizonte.demo',
-    summary: 'Gestão da própria carteira, equipe Norte, metas coletivas e transferências.',
-    icon: UsersRound,
+    summary: 'Supervisão da equipe Norte, carteira própria, metas coletivas e transferências.',
   },
   {
     key: 'consultant',
+    index: 'C',
     role: 'Consultor',
     name: 'Camila Silva',
     email: 'camila.silva@horizonte.demo',
-    summary: 'Foco operacional nos próprios clientes, Kanban, agenda e meta individual.',
-    icon: GraduationCap,
+    summary: 'Operação diária focada nos próprios clientes, negociações no Kanban e agenda.',
+  },
+] as const;
+
+const PREVIEW_DEALS = [
+  {
+    title: 'Expansão 3 Unidades Clínica Sorriso',
+    stage: 'Negociação',
+    amount: 'R$ 6.800,00',
+    dotClass: 'bg-pink-500',
+  },
+  {
+    title: 'Plano Profissional Moda Praia',
+    stage: 'Ganho',
+    amount: 'R$ 4.900,00',
+    dotClass: 'bg-success',
+  },
+  {
+    title: 'Licença Anual Estúdio Traço',
+    stage: 'Proposta',
+    amount: 'R$ 2.400,00',
+    dotClass: 'bg-warning',
   },
 ] as const;
 
@@ -185,22 +201,28 @@ export function WelcomePage() {
   const primaryActionTarget = session ? '/dashboard' : '/login?demo=admin';
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-canvas text-ink">
+    <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-canvas text-ink">
+      {/* Tela de abertura com animacao da logo Nexus */}
+      <NexusLoadingScreen durationMs={900} caption="Carregando Nexus CRM" />
+
+      {/* Logo viva que desliza continuamente acompanhando o scroll da pagina */}
+      <NexusFlowCompanion />
+
       {/* Navegacao Superior */}
-      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border-subtle/80 bg-canvas/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 lg:px-6">
           <Link to="/" className="min-w-0">
             <NexusBrand subtitle="Gestão Comercial" size="sm" />
           </Link>
 
-          <nav aria-label="Seções da página inicial" className="hidden items-center gap-6 md:flex">
-            <a href="#beneficios" className="text-sm font-medium text-muted hover:text-ink">
-              Benefícios
+          <nav aria-label="Seções da página inicial" className="hidden items-center gap-7 md:flex">
+            <a href="#beneficios" className="text-sm text-muted transition-colors hover:text-ink">
+              Produto
             </a>
-            <a href="#planos" className="text-sm font-medium text-muted hover:text-ink">
+            <a href="#planos" className="text-sm text-muted transition-colors hover:text-ink">
               Planos
             </a>
-            <a href="#demo" className="text-sm font-medium text-muted hover:text-ink">
+            <a href="#demo" className="text-sm text-muted transition-colors hover:text-ink">
               Demonstração
             </a>
           </nav>
@@ -230,13 +252,13 @@ export function WelcomePage() {
             ) : (
               <>
                 <Link to="/login">
-                  <Button variant="outline" size="sm">
+                  <Button variant="ghost" size="sm">
                     Entrar
                   </Button>
                 </Link>
                 <Link to="/login?demo=admin" className="hidden sm:inline-flex">
                   <Button size="sm">
-                    Testar grátis
+                    Testar sistema
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </Link>
@@ -246,317 +268,396 @@ export function WelcomePage() {
         </div>
       </header>
 
-      <main>
-        {/* Hero de Recepcao */}
-        <section className="relative overflow-hidden border-b border-border-subtle">
+      <main className="relative z-20">
+        {/* Hero Editorial Assimetrico */}
+        <section className="relative border-b border-border-subtle">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-96 bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.18),rgba(6,182,212,0.06)_45%,transparent_72%)]"
+            className="nexus-grid-bg pointer-events-none absolute inset-0 opacity-30"
           />
-          <div className="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:py-20 lg:px-6">
-            <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-              <NexusLogoMark size="xl" animated className="mb-6" />
 
-              <Badge variant="primary" className="mb-4 px-3 py-1 text-xs">
-                <Sparkles className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                Bem-vindo ao Nexus CRM • Gestão comercial inteligente
-              </Badge>
+          <div className="relative mx-auto max-w-6xl px-4 py-16 sm:py-24 lg:px-6">
+            <div className="grid items-center gap-12 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <ScrollReveal delayMs={60}>
+                  <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.22em] text-muted">
+                    <span className="h-px w-6 bg-brand" aria-hidden="true" />
+                    <span>Nexus CRM · Gestão Comercial</span>
+                  </div>
+                </ScrollReveal>
 
-              <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-5xl">
-                Transforme leads em vendas previsíveis em um{' '}
-                <span className="bg-gradient-to-r from-brand via-indigo-400 to-accent bg-clip-text text-transparent">
-                  CRM moderno e seguro
-                </span>
-              </h1>
+                <ScrollReveal delayMs={140}>
+                  <h1 className="mt-5 text-3xl font-semibold tracking-[-0.03em] leading-[1.08] text-ink sm:text-5xl lg:text-[3.35rem]">
+                    Controle real do funil comercial, do primeiro contato ao fechamento.
+                  </h1>
+                </ScrollReveal>
 
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-                Receba clientes, acompanhe cada oportunidade no funil Kanban, cobre metas reais por
-                equipe e preserve 100% do histórico comercial — tudo em português e pronto para
-                desktop e celular.
-              </p>
+                <ScrollReveal delayMs={220}>
+                  <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+                    Centralize clientes, conduza oportunidades em Kanban, acompanhe metas por
+                    equipe e preserve o histórico completo de cada negociação em uma interface feita
+                    para uso diário.
+                  </p>
+                </ScrollReveal>
 
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <Button size="lg" onClick={() => navigate(primaryActionTarget)}>
-                  {session ? 'Voltar para o Dashboard' : 'Acessar demonstração interativa'}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Button>
-                <a href="#planos">
-                  <Button variant="outline" size="lg">
-                    Ver planos e valores
-                  </Button>
-                </a>
+                <ScrollReveal delayMs={300}>
+                  <div className="mt-8 flex flex-wrap items-center gap-3">
+                    <Button size="lg" onClick={() => navigate(primaryActionTarget)}>
+                      {session ? 'Voltar ao Dashboard' : 'Acessar demonstração ao vivo'}
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                    <a href="#planos">
+                      <Button variant="outline" size="lg">
+                        Ver planos e valores
+                      </Button>
+                    </a>
+                  </div>
+                </ScrollReveal>
+
+                <ScrollReveal delayMs={380}>
+                  <div className="mt-12 grid grid-cols-2 gap-6 border-t border-border-subtle pt-6 sm:grid-cols-4">
+                    {[
+                      { value: '12', label: 'Módulos integrados' },
+                      { value: '3 perfis', label: 'Admin, Gerente, Consultor' },
+                      { value: 'Multi-tenant', label: 'Isolamento por empresa' },
+                      { value: '100% pt-BR', label: 'BRL e fuso Brasil' },
+                    ].map((metric) => (
+                      <div key={metric.label}>
+                        <p className="text-lg font-semibold tracking-tight text-ink">
+                          {metric.value}
+                        </p>
+                        <p className="mt-0.5 text-xs text-muted">{metric.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollReveal>
               </div>
-            </div>
 
-            {/* Faixa de Destaques */}
-            <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { label: 'Módulos integrados', value: '12', helper: 'Do lead ao relatório CSV' },
-                { label: 'Perfis de acesso', value: '3 níveis', helper: 'Admin, Gerente e Consultor' },
-                { label: 'Isolamento de dados', value: 'Multi-Tenant', helper: 'Separado por organização' },
-                { label: 'Onboarding guiado', value: 'Passo a passo', helper: 'Para cada novo vendedor' },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-xl border border-border-subtle bg-surface/85 p-4 text-center backdrop-blur-xs"
-                >
-                  <p className="text-xl font-bold tracking-tight text-ink">{stat.value}</p>
-                  <p className="mt-0.5 text-xs font-semibold text-brand">{stat.label}</p>
-                  <p className="mt-0.5 text-xs text-muted">{stat.helper}</p>
-                </div>
-              ))}
+              {/* Bloco visual do produto acompanhando a logo fluida */}
+              <div className="lg:col-span-5">
+                <ScrollReveal direction="right" delayMs={220}>
+                  <div className="rounded-2xl border border-border-subtle bg-surface/90 p-5 shadow-2xl backdrop-blur-md">
+                    <div className="flex items-center justify-between border-b border-border-subtle pb-4">
+                      <div className="flex items-center gap-2.5">
+                        <NexusLogoMark size="sm" />
+                        <div>
+                          <p className="text-xs font-semibold text-ink">
+                            Horizonte Soluções Comerciais
+                          </p>
+                          <p className="text-[11px] text-muted">Resumo comercial do mês vigente</p>
+                        </div>
+                      </div>
+                      <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-2 gap-3">
+                      <div className="rounded-xl border border-border-subtle bg-canvas/70 p-3.5">
+                        <p className="text-[11px] text-muted">Vendas ganhas</p>
+                        <p className="mt-1 text-lg font-bold tabular-nums text-ink">R$ 8.400,00</p>
+                        <p className="mt-0.5 text-[11px] text-success">Conversão 66,7%</p>
+                      </div>
+                      <div className="rounded-xl border border-border-subtle bg-canvas/70 p-3.5">
+                        <p className="text-[11px] text-muted">Pipeline aberto</p>
+                        <p className="mt-1 text-lg font-bold tabular-nums text-ink">R$ 11.050,00</p>
+                        <p className="mt-0.5 text-[11px] text-muted">3 negociações ativas</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 space-y-2">
+                      <p className="text-[11px] font-medium uppercase tracking-wider text-muted">
+                        Movimentações recentes no funil
+                      </p>
+                      {PREVIEW_DEALS.map((deal) => (
+                        <div
+                          key={deal.title}
+                          className="flex items-center justify-between gap-3 rounded-lg border border-border-subtle/70 bg-canvas/50 px-3 py-2.5"
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span
+                              className={cn('h-2 w-2 shrink-0 rounded-full', deal.dotClass)}
+                              aria-hidden="true"
+                            />
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-medium text-ink">{deal.title}</p>
+                              <p className="text-[11px] text-muted">{deal.stage}</p>
+                            </div>
+                          </div>
+                          <span className="shrink-0 text-xs font-semibold tabular-nums text-ink">
+                            {deal.amount}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </ScrollReveal>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Secao de Beneficios */}
-        <section id="beneficios" className="mx-auto max-w-6xl px-4 py-16 lg:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <Badge variant="outline">Por que escolher o Nexus CRM</Badge>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              Tudo o que sua equipe comercial precisa para vender com clareza
-            </h2>
-            <p className="mt-2 text-sm text-muted sm:text-base">
-              Elimine controles paralelos em planilhas e dê visibilidade real da prospecção ao
-              fechamento para vendedores, gerentes e diretoria.
-            </p>
-          </div>
+        {/* Secao 01 — Beneficios em Matriz Editorial (sem icon-boxes vibecodados) */}
+        <section id="beneficios" className="mx-auto max-w-6xl px-4 py-20 lg:px-6">
+          <ScrollReveal>
+            <div className="max-w-2xl">
+              <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.22em] text-muted">
+                <span className="h-px w-6 bg-brand" aria-hidden="true" />
+                <span>01 — O que o sistema entrega</span>
+              </div>
+              <h2 className="mt-4 text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl">
+                Visibilidade comercial real, sem o peso de ferramentas infladas.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+                Cada módulo conversa com o mesmo banco de dados e segue as mesmas fórmulas — o que
+                aparece no Kanban reflete imediatamente no Dashboard, nas Metas e nos Relatórios.
+              </p>
+            </div>
+          </ScrollReveal>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {BENEFITS.map((benefit) => {
-              const Icon = benefit.icon;
+          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-border-subtle bg-border-subtle md:grid-cols-2 lg:grid-cols-3">
+            {CAPABILITIES.map((item, idx) => {
+              const Icon = item.icon;
               return (
-                <Card key={benefit.title} className="transition-colors hover:border-brand/40">
-                  <CardHeader>
-                    <div
-                      className={cn(
-                        'mb-2 flex h-10 w-10 items-center justify-center rounded-xl',
-                        benefit.accentClass,
-                      )}
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
+                <ScrollReveal
+                  key={item.code}
+                  delayMs={(idx % 3) * 90}
+                  className="bg-surface/95 backdrop-blur-xs"
+                >
+                  <article className="group flex h-full flex-col justify-between p-6 transition-colors hover:bg-elevated/45 lg:p-7">
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-muted">
+                        <span className="font-mono tracking-wider">{item.code}</span>
+                        <Icon
+                          className="h-4 w-4 text-muted transition-colors group-hover:text-brand"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <h3 className="mt-5 text-base font-semibold tracking-tight text-ink">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                        {item.description}
+                      </p>
                     </div>
-                    <CardTitle>{benefit.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm leading-relaxed text-muted">{benefit.description}</p>
-                  </CardContent>
-                </Card>
+                  </article>
+                </ScrollReveal>
               );
             })}
           </div>
         </section>
 
-        {/* Secao de Planos do CRM */}
-        <section
-          id="planos"
-          className="border-y border-border-subtle bg-elevated/35 py-16"
-        >
+        {/* Secao 02 — Planos do CRM (arquitetura limpa, sem badges neon) */}
+        <section id="planos" className="border-y border-border-subtle bg-surface/55 py-20">
           <div className="mx-auto max-w-6xl px-4 lg:px-6">
-            <div className="mx-auto max-w-2xl text-center">
-              <Badge variant="primary">Planos do Nexus CRM</Badge>
-              <h2 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                Escolha o plano ideal para o momento da sua equipe
-              </h2>
-              <p className="mt-2 text-sm text-muted sm:text-base">
-                Planos transparentes em reais, sem fidelidade obrigatória e com onboarding
-                interativo incluso desde o primeiro dia.
-              </p>
+            <ScrollReveal>
+              <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                <div className="max-w-xl">
+                  <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.22em] text-muted">
+                    <span className="h-px w-6 bg-brand" aria-hidden="true" />
+                    <span>02 — Planos do CRM</span>
+                  </div>
+                  <h2 className="mt-4 text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl">
+                    Planos objetivos em reais para cada tamanho de operação.
+                  </h2>
+                </div>
 
-              {/* Alternador Mensal / Anual */}
-              <div
-                className="mt-6 inline-flex items-center gap-1 rounded-xl border border-border-subtle bg-surface p-1"
-                role="group"
-                aria-label="Ciclo de faturamento dos planos"
-              >
-                <button
-                  type="button"
-                  onClick={() => setBillingCycle('monthly')}
-                  aria-pressed={billingCycle === 'monthly'}
-                  className={cn(
-                    'rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer sm:text-sm',
-                    billingCycle === 'monthly'
-                      ? 'bg-brand text-white shadow-xs'
-                      : 'text-muted hover:text-ink',
-                  )}
+                {/* Alternador limpo Mensal / Anual */}
+                <div
+                  className="inline-flex self-start rounded-lg border border-border-subtle bg-canvas p-1 lg:self-auto"
+                  role="group"
+                  aria-label="Ciclo de faturamento dos planos"
                 >
-                  Cobrança mensal
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBillingCycle('annual')}
-                  aria-pressed={billingCycle === 'annual'}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer sm:text-sm',
-                    billingCycle === 'annual'
-                      ? 'bg-brand text-white shadow-xs'
-                      : 'text-muted hover:text-ink',
-                  )}
-                >
-                  <span>Cobrança anual</span>
-                  <span
+                  <button
+                    type="button"
+                    onClick={() => setBillingCycle('monthly')}
+                    aria-pressed={billingCycle === 'monthly'}
                     className={cn(
-                      'rounded-full px-2 py-0.5 text-[10px] font-bold',
-                      billingCycle === 'annual'
-                        ? 'bg-white/20 text-white'
-                        : 'bg-success/15 text-success',
+                      'rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer sm:text-sm',
+                      billingCycle === 'monthly'
+                        ? 'bg-surface text-ink shadow-xs'
+                        : 'text-muted hover:text-ink',
                     )}
                   >
-                    -20%
-                  </span>
-                </button>
+                    Cobrança mensal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBillingCycle('annual')}
+                    aria-pressed={billingCycle === 'annual'}
+                    className={cn(
+                      'rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer sm:text-sm',
+                      billingCycle === 'annual'
+                        ? 'bg-surface text-ink shadow-xs'
+                        : 'text-muted hover:text-ink',
+                    )}
+                  >
+                    Cobrança anual{' '}
+                    <span className="ml-1 text-[11px] font-semibold text-brand">-20%</span>
+                  </button>
+                </div>
               </div>
-            </div>
+            </ScrollReveal>
 
-            <div className="mt-10 grid gap-6 lg:grid-cols-3">
-              {PLANS.map((plan) => {
+            <div className="mt-12 grid gap-6 lg:grid-cols-3">
+              {PLANS.map((plan, idx) => {
                 const price = billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice;
                 return (
-                  <Card
-                    key={plan.id}
-                    className={cn(
-                      'flex flex-col justify-between transition-all',
-                      plan.highlight
-                        ? 'border-brand ring-1 ring-brand/40 shadow-lg shadow-brand/10'
-                        : 'hover:border-brand/40',
-                    )}
-                  >
-                    <div>
-                      <CardHeader>
-                        <div className="flex items-center justify-between gap-2">
-                          <CardTitle className="text-lg">{plan.name}</CardTitle>
-                          {plan.badge ? (
-                            <Badge variant={plan.highlight ? 'primary' : 'outline'}>
-                              {plan.badge}
-                            </Badge>
+                  <ScrollReveal key={plan.id} delayMs={idx * 100}>
+                    <div
+                      className={cn(
+                        'relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-canvas/90 p-6 backdrop-blur-xs transition-colors lg:p-7',
+                        plan.recommended
+                          ? 'border-brand/60 bg-surface shadow-xl'
+                          : 'border-border-subtle hover:border-muted/50',
+                      )}
+                    >
+                      {plan.recommended ? (
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-brand via-indigo-400 to-accent"
+                        />
+                      ) : null}
+
+                      <div>
+                        <div className="flex items-baseline justify-between gap-2">
+                          <h3 className="text-lg font-semibold tracking-tight text-ink">
+                            {plan.name}
+                          </h3>
+                          {plan.recommended ? (
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
+                              Recomendado
+                            </span>
                           ) : null}
                         </div>
-                        <CardDescription>{plan.tagline}</CardDescription>
 
-                        <div className="pt-4">
+                        <p className="mt-2 text-sm text-muted">{plan.tagline}</p>
+
+                        <div className="mt-6 border-b border-border-subtle pb-6">
                           <div className="flex items-baseline gap-1.5">
-                            <span className="text-3xl font-bold tracking-tight tabular-nums text-ink">
+                            <span className="text-3xl font-semibold tracking-tight tabular-nums text-ink">
                               {formatPriceBRL(price)}
                             </span>
-                            <span className="text-xs font-medium text-muted">/ mês</span>
+                            <span className="text-xs text-muted">/ mês</span>
                           </div>
                           <p className="mt-1 text-xs text-muted">
                             {billingCycle === 'annual'
-                              ? `Equivalente anual (${formatPriceBRL(price * 12)}/ano) — economia de 20%`
-                              : 'Faturamento mensal flexível sem multa de cancelamento'}
+                              ? `${formatPriceBRL(price * 12)} cobrado anualmente`
+                              : 'Sem fidelidade obrigatória'}
                           </p>
                         </div>
-                      </CardHeader>
 
-                      <CardContent className="space-y-3 border-t border-border-subtle/70 pt-4">
-                        <ul className="space-y-2.5">
+                        <ul className="mt-6 space-y-3">
                           {plan.features.map((feat) => (
                             <li key={feat} className="flex items-start gap-2.5 text-sm text-ink">
-                              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
-                                <Check className="h-3 w-3" aria-hidden="true" />
-                              </span>
+                              <Check
+                                className="mt-0.5 h-4 w-4 shrink-0 text-brand"
+                                aria-hidden="true"
+                              />
                               <span>{feat}</span>
                             </li>
                           ))}
                         </ul>
-                      </CardContent>
-                    </div>
+                      </div>
 
-                    <div className="p-5 pt-2">
-                      <Button
-                        variant={plan.highlight ? 'primary' : 'outline'}
-                        className="w-full"
-                        onClick={() => setSelectedPlan(plan)}
-                      >
-                        {plan.ctaLabel}
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Button>
+                      <div className="mt-8">
+                        <Button
+                          variant={plan.recommended ? 'primary' : 'outline'}
+                          className="w-full"
+                          onClick={() => setSelectedPlan(plan)}
+                        >
+                          {plan.ctaLabel}
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                      </div>
                     </div>
-                  </Card>
+                  </ScrollReveal>
                 );
               })}
             </div>
 
-            <p className="mt-6 text-center text-xs text-muted">
-              Os planos acima ilustram a estrutura comercial SaaS do Nexus CRM. Nenhuma cobrança é
-              realizada — clique em qualquer plano para testar gratuitamente a demonstração completa
-              com dados fictícios.
-            </p>
+            <ScrollReveal delayMs={120}>
+              <p className="mt-8 text-xs text-muted">
+                Os valores acima ilustram a estrutura comercial SaaS do Nexus CRM. No ambiente de
+                demonstração todos os módulos estão abertos gratuitamente com dados fictícios, sem
+                nenhuma cobrança.
+              </p>
+            </ScrollReveal>
           </div>
         </section>
 
-        {/* Acesso Rapido a Demonstracao por Perfil */}
-        <section id="demo" className="mx-auto max-w-6xl px-4 py-16 lg:px-6">
-          <div className="rounded-2xl border border-brand/30 bg-gradient-to-br from-surface via-surface to-brand/10 p-6 sm:p-8">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand">
-                  <History className="h-4 w-4" aria-hidden="true" />
-                  Ambiente de demonstração completo
+        {/* Secao 03 — Acesso Demonstrativo por Perfil */}
+        <section id="demo" className="mx-auto max-w-6xl px-4 py-20 lg:px-6">
+          <ScrollReveal>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-xl">
+                <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.22em] text-muted">
+                  <span className="h-px w-6 bg-brand" aria-hidden="true" />
+                  <span>03 — Teste na prática</span>
                 </div>
-                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-ink">
-                  Experimente o Nexus CRM na visão de cada perfil
+                <h2 className="mt-4 text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
+                  Entre com um perfil fictício e valide permissões reais.
                 </h2>
-                <p className="mt-1 text-sm text-muted">
-                  Escolha um perfil fictício abaixo para abrir a tela de login já preenchida e
-                  testar permissões, metas, Kanban e tutorial passo a passo.
-                </p>
               </div>
-              <Link to="/login">
-                <Button variant="outline" size="sm">
-                  Ir para Login manual
-                </Button>
+
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
+              >
+                Abrir login manual
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
+          </ScrollReveal>
 
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
-              {DEMO_PERSONAS.map((persona) => {
-                const Icon = persona.icon;
-                return (
-                  <div
-                    key={persona.key}
-                    className="flex flex-col justify-between rounded-xl border border-border-subtle bg-canvas/75 p-4"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <Badge variant="primary">{persona.role}</Badge>
-                        <Icon className="h-4 w-4 text-muted" aria-hidden="true" />
-                      </div>
-                      <p className="mt-2.5 text-sm font-semibold text-ink">{persona.name}</p>
-                      <p className="text-xs text-muted">{persona.email}</p>
-                      <p className="mt-2 text-xs leading-relaxed text-muted">{persona.summary}</p>
+          <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-border-subtle bg-border-subtle md:grid-cols-3">
+            {DEMO_PERSONAS.map((persona, idx) => (
+              <ScrollReveal
+                key={persona.key}
+                delayMs={idx * 90}
+                className="bg-surface/95 backdrop-blur-xs"
+              >
+                <div className="flex h-full flex-col justify-between p-6 transition-colors hover:bg-elevated/45">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
+                        {persona.role}
+                      </span>
+                      <span className="font-mono text-xs text-muted">{persona.index}</span>
                     </div>
-
-                    <div className="mt-4">
-                      <Link to={`/login?demo=${persona.key}`}>
-                        <Button variant="outline" size="sm" className="w-full">
-                          Entrar como {persona.role}
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Button>
-                      </Link>
-                    </div>
+                    <p className="mt-3 text-base font-semibold text-ink">{persona.name}</p>
+                    <p className="text-xs text-muted">{persona.email}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-muted">{persona.summary}</p>
                   </div>
-                );
-              })}
-            </div>
+
+                  <div className="mt-6 border-t border-border-subtle pt-4">
+                    <Link
+                      to={`/login?demo=${persona.key}`}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-brand"
+                    >
+                      Entrar como {persona.role}
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </ScrollReveal>
+            ))}
           </div>
         </section>
       </main>
 
-      {/* Rodape */}
-      <footer className="border-t border-border-subtle bg-surface/70">
+      {/* Rodape Minimalista */}
+      <footer className="relative z-20 border-t border-border-subtle bg-canvas/90">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-center sm:flex-row sm:text-left lg:px-6">
-          <NexusBrand subtitle="Gestão Comercial SaaS Multi-Tenant" size="sm" />
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted">
-            <span>Dados exclusivamente fictícios para demonstração</span>
-            <Link to="/login" className="font-medium text-brand hover:underline">
-              Acessar sistema
+          <NexusBrand subtitle="Gestão Comercial Multi-Tenant" size="sm" />
+          <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-muted">
+            <span>Ambiente demonstrativo com dados fictícios</span>
+            <Link to="/login" className="font-medium text-ink hover:text-brand">
+              Acessar conta
             </Link>
           </div>
         </div>
       </footer>
 
-      {/* Modal de Resumo do Plano Selecionado */}
+      {/* Modal de Resumo do Plano */}
       <Dialog
         open={Boolean(selectedPlan)}
         onClose={() => setSelectedPlan(null)}
@@ -564,47 +665,47 @@ export function WelcomePage() {
         description={selectedPlan?.tagline}
       >
         {selectedPlan ? (
-          <div className="space-y-4">
-            <div className="rounded-xl border border-brand/30 bg-brand/5 p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <p className="text-xs font-medium text-muted">
-                    Investimento ({billingCycle === 'annual' ? 'anual com 20% OFF' : 'mensal'})
-                  </p>
-                  <p className="mt-0.5 text-2xl font-bold tabular-nums text-ink">
-                    {formatPriceBRL(
-                      billingCycle === 'annual'
-                        ? selectedPlan.annualPrice
-                        : selectedPlan.monthlyPrice,
-                    )}
-                    <span className="text-xs font-normal text-muted"> / mês</span>
-                  </p>
-                </div>
-                <Badge variant="success">Teste gratuito liberado</Badge>
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border-subtle pb-4">
+              <div>
+                <p className="text-xs text-muted">
+                  {billingCycle === 'annual' ? 'Faturamento anual (-20%)' : 'Faturamento mensal'}
+                </p>
+                <p className="mt-0.5 text-2xl font-semibold tabular-nums text-ink">
+                  {formatPriceBRL(
+                    billingCycle === 'annual'
+                      ? selectedPlan.annualPrice
+                      : selectedPlan.monthlyPrice,
+                  )}
+                  <span className="text-xs font-normal text-muted"> / mês</span>
+                </p>
               </div>
+              <span className="text-xs font-medium text-success">
+                Demonstração gratuita disponível
+              </span>
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
-                Recursos incluídos neste plano
+              <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                O que está incluído
               </p>
               <ul className="space-y-2">
                 {selectedPlan.features.map((feat) => (
                   <li key={feat} className="flex items-start gap-2 text-sm text-ink">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
                     <span>{feat}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <p className="rounded-lg bg-elevated/60 px-3 py-2 text-xs text-muted">
-              Você pode testar agora mesmo todos os módulos do plano{' '}
+            <p className="text-xs leading-relaxed text-muted">
+              Explore todos os módulos do plano{' '}
               <strong className="text-ink">{selectedPlan.name}</strong> gratuitamente no ambiente
               demonstrativo, sem necessidade de cartão de crédito.
             </p>
 
-            <div className="flex flex-wrap justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-border-subtle pt-4">
               <Button variant="outline" onClick={() => setSelectedPlan(null)}>
                 Fechar
               </Button>
